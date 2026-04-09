@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>多音多义字大挑战 - 宿·划·横</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #f9e7b3 0%, #f5cda0 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Comic Neue', 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Poppins', 'Segoe UI Emoji', cursive, sans-serif;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* 卡通装饰背景元素 */
+        body::before {
+            content: "📖✨";
+            font-size: 180px;
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            opacity: 0.1;
+            pointer-events: none;
+            transform: rotate(-10deg);
+        }
+
+        body::after {
+            content: "🎮🌈";
+            font-size: 150px;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            opacity: 0.1;
+            pointer-events: none;
+            transform: rotate(5deg);
+        }
+
+        /* 主游戏面板 */
+        .game-container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 251, 235, 0.95);
+            border-radius: 72px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), 0 0 0 12px #fff9e8, 0 0 0 16px #ffb882;
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+            transition: all 0.2s ease;
+        }
+
+        /* 头部：分数 + 音乐开关 */
+        .game-header {
+            background: #ffdd99;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 5px dashed #f3b33d;
+            flex-wrap: wrap;
+        }
+
+        .score-board {
+            background: #4b2e1e;
+            padding: 8px 20px;
+            border-radius: 60px;
+            color: #ffefb9;
+            font-weight: bold;
+            font-size: 1.8rem;
+            box-shadow: inset 0 -3px 0 #2c1a0f, 0 5px 0 #2c1a0f;
+            font-family: monospace;
+        }
+
+        .score-board span {
+            font-size: 2rem;
+            color: #ffd966;
+            margin-right: 8px;
+        }
+
+        .music-control {
+            background: #f0d5a8;
+            padding: 8px 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: 0 6px 0 #b97f44;
+            transition: 0.07s linear;
+            border: none;
+        }
+
+        .music-control:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #b97f44;
+        }
+
+        /* 题目区域 */
+        .quiz-area {
+            padding: 30px 28px 20px;
+        }
+
+        .question-text {
+            background: #fff3e0;
+            border-radius: 60px;
+            padding: 20px 20px;
+            text-align: center;
+            font-size: 1.9rem;
+            font-weight: bold;
+            color: #5a3a22;
+            box-shadow: inset 0 1px 5px rgba(0,0,0,0.05), 0 10px 20px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            border: 2px solid #ffcf8a;
+        }
+
+        .highlight-word {
+            font-size: 2.5rem;
+            background: #fee3b5;
+            display: inline-block;
+            padding: 0 12px;
+            border-radius: 50px;
+            margin: 0 6px;
+            color: #c2492d;
+            text-decoration: underline;
+            text-decoration-thickness: 4px;
+            text-underline-offset: 8px;
+        }
+
+        /* 选项按钮区 */
+        .options-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            justify-content: center;
+            margin: 30px 0 20px;
+        }
+
+        .option-btn {
+            background: #ffe3b5;
+            border: 3px solid #e7b45a;
+            padding: 14px 24px;
+            min-width: 140px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 48px;
+            color: #4e2e1a;
+            cursor: pointer;
+            transition: 0.1s linear;
+            box-shadow: 0 7px 0 #bb884c;
+            font-family: inherit;
+            text-align: center;
+            flex: 1 0 auto;
+        }
+
+        .option-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 #bb884c;
+        }
+
+        /* 反馈消息 */
+        .feedback {
+            text-align: center;
+            font-size: 1.3rem;
+            padding: 12px;
+            margin-top: 10px;
+            min-height: 70px;
+            font-weight: bold;
+            background: #fff1dc;
+            border-radius: 40px;
+            color: #ad6b35;
+        }
+
+        /* 下一题按钮 + 重玩 */
+        .next-area {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin: 15px 0 10px;
+        }
+
+        .next-btn, .reset-btn {
+            background: #7bbf6e;
+            border: none;
+            padding: 12px 18px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 60px;
+            color: white;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 6px 0 #3f7e32;
+            transition: 0.07s linear;
+            flex: 1;
+            text-align: center;
+        }
+
+        .reset-btn {
+            background: #f4a261;
+            box-shadow: 0 6px 0 #bc6c25;
+        }
+
+        .next-btn:active, .reset-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #3f7e32;
+        }
+
+        .reset-btn:active {
+            box-shadow: 0 3px 0 #bc6c25;
+        }
+
+        /* 题目索引 */
+        .question-counter {
+            text-align: center;
+            font-size: 1rem;
+            margin-top: 20px;
+            color: #b47c48;
+            background: #fff0db;
+            display: inline-block;
+            width: auto;
+            padding: 6px 20px;
+            border-radius: 30px;
+            margin-bottom: 10px;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 12px;
+            color: #d9994a;
+            background: #ffefcf;
+        }
+
+        @media (max-width: 550px) {
+            .question-text {
+                font-size: 1.3rem;
+            }
+            .highlight-word {
+                font-size: 1.9rem;
+            }
+            .option-btn {
+                font-size: 1.2rem;
+                padding: 10px 12px;
+                min-width: 100px;
+            }
+            .score-board {
+                font-size: 1.3rem;
+            }
+            .music-control {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameApp">
+    <div class="game-header">
+        <div class="score-board">
+            <span>🎯</span> <span id="scoreValue">0</span> / <span id="totalQuestions">22</span>
+        </div>
+        <div class="music-control" id="musicToggleBtn">
+            <span>🎵</span> <span id="musicStatus">音乐开</span>
+        </div>
+    </div>
+    <div class="quiz-area">
+        <div class="question-text" id="questionText">
+            加载题目中...
+        </div>
+        <div class="options-area" id="optionsContainer">
+            <button class="option-btn">—</button>
+            <button class="option-btn">—</button>
+        </div>
+        <div class="feedback" id="feedbackMsg">
+            ✨ 点击选项，选择正确的读音 ✨
+        </div>
+        <div class="next-area">
+            <button class="reset-btn" id="resetGameBtn">🔄 重来一次</button>
+            <button class="next-btn" id="nextQuestionBtn">➡ 下一题</button>
+        </div>
+        <div style="display: flex; justify-content: center;">
+            <div class="question-counter" id="counterDisplay">第1 / 22题</div>
+        </div>
+    </div>
+    <footer>⭐ 多音字挑战 · 宿 · 划 · 横 ⭐</footer>
+</div>
+
+<script>
+    // ---------- 题库 (覆盖宿、划、横的所有多音字常见读音，共22题) ----------
+    const questionsData = [
+        { word: "宿", sentence: "他昨晚在宾馆留宿了一夜。", correctPinyin: "sù", options: ["sù", "xiǔ", "xiù"] },
+        { word: "宿", sentence: "这位老爷爷已经住了三宿。", correctPinyin: "xiǔ", options: ["sù", "xiǔ", "xiù"] },
+        { word: "宿", sentence: "天上的星宿闪烁着神秘的光。", correctPinyin: "xiù", options: ["sù", "xiǔ", "xiù"] },
+        { word: "宿", sentence: "他是一位经验丰富的宿将。", correctPinyin: "sù", options: ["sù", "xiǔ", "xiù"] },
+        { word: "宿", sentence: "整整一宿没睡，好困啊。", correctPinyin: "xiǔ", options: ["sù", "xiǔ", "xiù"] },
+        { word: "宿", sentence: "二十八星宿是古代天文学划分。", correctPinyin: "xiù", options: ["sù", "xiǔ", "xiù"] },
+        { word: "宿", sentence: "这里是野营露宿的好地方。", correctPinyin: "sù", options: ["sù", "xiǔ", "xiù"] },
+        // 划字多音：huá / huà
+        { word: "划", sentence: "他用手在沙地上划了一个圈。", correctPinyin: "huá", options: ["huá", "huà"] },
+        { word: "划", sentence: "这份计划要重新规划一下。", correctPinyin: "huà", options: ["huá", "huà"] },
+        { word: "划", sentence: "船夫熟练地划着桨。", correctPinyin: "huá", options: ["huá", "huà"] },
+        { word: "划", sentence: "这次活动划归学生会管理。", correctPinyin: "huà", options: ["huá", "huà"] },
+        { word: "划", sentence: "别用刀在桌面上乱划。", correctPinyin: "huá", options: ["huá", "huà"] },
+        { word: "划", sentence: "双方划清了界限。", correctPinyin: "huà", options: ["huá", "huà"] },
+        // 横字多音：héng / hèng
+        { word: "横", sentence: "马路上横放着一根木头。", correctPinyin: "héng", options: ["héng", "hèng"] },
+        { word: "横", sentence: "这个人说话很蛮横。", correctPinyin: "hèng", options: ["héng", "hèng"] },
+        { word: "横", sentence: "横竖都是一样的结果。", correctPinyin: "héng", options: ["héng", "hèng"] },
+        { word: "横", sentence: "他发了横财，变得趾高气扬。", correctPinyin: "hèng", options: ["héng", "hèng"] },
+        { word: "横", sentence: "大雁横掠过天空。", correctPinyin: "héng", options: ["héng", "hèng"] },
+        { word: "横", sentence: "别横加阻拦，让他试试。", correctPinyin: "héng", options: ["héng", "hèng"] },
+        { word: "横", sentence: "他的态度非常强横。", correctPinyin: "hèng", options: ["héng", "hèng"] },
+        { word: "横", sentence: "横七竖八的竹竿散落一地。", correctPinyin: "héng", options: ["héng", "hèng"] }
+    ];
+
+    // 游戏全局状态
+    let currentIndex = 0;
+    let playerScore = 0;
+    let answered = false;
+    
+    // 音频相关变量
+    let bgMusic = null;
+    let correctAudio = null;
+    let wrongAudio = null;
+    let isMusicOn = true;
+    let audioUnlocked = false;
+    
+    // DOM 元素
+    const questionTextEl = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const feedbackMsg = document.getElementById('feedbackMsg');
+    const scoreValueSpan = document.getElementById('scoreValue');
+    const totalQuestionsSpan = document.getElementById('totalQuestions');
+    const counterDisplay = document.getElementById('counterDisplay');
+    const nextBtn = document.getElementById('nextQuestionBtn');
+    const resetBtn = document.getElementById('resetGameBtn');
+    const musicToggleBtn = document.getElementById('musicToggleBtn');
+    const musicStatusSpan = document.getElementById('musicStatus');
+    
+    // 初始化总分显示
+    totalQuestionsSpan.innerText = questionsData.length;
+    
+    // ---------- 音频初始化函数 (使用外部文件) ----------
+    function initAudio() {
+        // 创建音频对象
+        bgMusic = new Audio('bg_music.mp3');
+        bgMusic.loop = true;
+        bgMusic.volume = 0.3;
+        
+        correctAudio = new Audio('correct_sound.mp3');
+        correctAudio.volume = 0.5;
+        
+        wrongAudio = new Audio('wrong_sound.mp3');
+        wrongAudio.volume = 0.5;
+        
+        // 尝试自动播放背景音乐（通常会被浏览器阻止，需要用户交互）
+        if (isMusicOn) {
+            bgMusic.play().catch(e => {
+                console.log('自动播放被阻止，等待用户交互');
+                feedbackMsg.innerHTML = "🎵 点击页面任意处或音乐按钮开启背景音乐 🎵";
+            });
+        }
+    }
+    
+    // 解锁音频（用户首次交互后调用）
+    function unlockAudio() {
+        if (audioUnlocked) return;
+        
+        // 尝试播放并立即暂停背景音乐，以激活音频上下文
+        if (bgMusic) {
+            bgMusic.play().then(() => {
+                if (!isMusicOn) {
+                    bgMusic.pause();
+                    bgMusic.currentTime = 0;
+                }
+            }).catch(e => console.log('音频解锁失败', e));
+        }
+        
+        // 预加载音效
+        if (correctAudio) {
+            correctAudio.load();
+        }
+        if (wrongAudio) {
+            wrongAudio.load();
+        }
+        
+        audioUnlocked = true;
+    }
+    
+    // 播放正确音效
+    function playCorrectSound() {
+        if (!correctAudio) return;
+        try {
+            correctAudio.currentTime = 0;
+            correctAudio.play().catch(e => console.log('正确音效播放失败', e));
+        } catch(e) { console.log(e); }
+    }
+    
+    // 播放错误音效
+    function playWrongSound() {
+        if (!wrongAudio) return;
+        try {
+            wrongAudio.currentTime = 0;
+            wrongAudio.play().catch(e => console.log('错误音效播放失败', e));
+        } catch(e) { console.log(e); }
+    }
+    
+    // 背景音乐控制
+    function stopBackgroundMusic() {
+        if (bgMusic) {
+            bgMusic.pause();
+        }
+        isMusicOn = false;
+        musicStatusSpan.innerText = "音乐关";
+    }
+    
+    function resumeBackgroundMusic() {
+        if (!bgMusic) {
+            initAudio();
+        }
+        if (bgMusic) {
+            bgMusic.play().catch(e => console.log('音乐播放失败', e));
+        }
+        isMusicOn = true;
+        musicStatusSpan.innerText = "音乐开";
+    }
+    
+    function toggleMusic() {
+        if (isMusicOn) {
+            stopBackgroundMusic();
+        } else {
+            resumeBackgroundMusic();
+        }
+    }
+    
+    // 渲染当前题目
+    function renderCurrentQuestion() {
+        if (currentIndex >= questionsData.length) {
+            // 游戏完成
+            questionTextEl.innerHTML = `🎉 恭喜你完成了全部题目！ 🎉<br>最终得分: ${playerScore} / ${questionsData.length}`;
+            optionsContainer.innerHTML = `<button class="option-btn" style="background:#d4b483; cursor:default;">🏆 完美通关 🏆</button>`;
+            feedbackMsg.innerHTML = "🏆 太厉害了！点击「重来一次」继续挑战吧 🏆";
+            counterDisplay.innerText = `完成! ${questionsData.length}/${questionsData.length}`;
+            return;
+        }
+        
+        const q = questionsData[currentIndex];
+        const displaySentence = q.sentence.replace(q.word, `<span class="highlight-word">${q.word}</span>`);
+        questionTextEl.innerHTML = `📖 ${displaySentence}<br>🤔 “${q.word}” 字的正确读音是？`;
+        
+        // 生成选项按钮
+        optionsContainer.innerHTML = '';
+        q.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.addEventListener('click', () => handleAnswer(opt, q.correctPinyin));
+            optionsContainer.appendChild(btn);
+        });
+        
+        // 重置回答状态
+        answered = false;
+        feedbackMsg.innerHTML = "✨ 选择一个读音，答对得1分 ✨";
+        
+        // 更新计数器
+        counterDisplay.innerText = `第${currentIndex+1} / ${questionsData.length}题`;
+        updateScoreUI();
+    }
+    
+    function handleAnswer(selected, correct) {
+        if (answered) {
+            feedbackMsg.innerHTML = "⚠️ 已经回答过本题啦！进入下一题吧 ⚠️";
+            return;
+        }
+        
+        answered = true;
+        
+        if (selected === correct) {
+            // 加分
+            playerScore++;
+            updateScoreUI();
+            feedbackMsg.innerHTML = "✅ 完全正确！ +1分  ✅ 🎉";
+            playCorrectSound();  // 播放正确音效
+        } else {
+            feedbackMsg.innerHTML = `❌ 噢不，读音“${selected}”不对。正确答案是 “${correct}”。继续加油～ ❌`;
+            playWrongSound();    // 播放错误音效
+        }
+    }
+    
+    function updateScoreUI() {
+        scoreValueSpan.innerText = playerScore;
+    }
+    
+    function nextQuestion() {
+        // 检查是否完成所有题目
+        if (currentIndex >= questionsData.length) {
+            resetGame();
+            return;
+        }
+        
+        // 未作答时提示
+        if (!answered && currentIndex < questionsData.length) {
+            feedbackMsg.innerHTML = "👂 请先回答当前题目再继续下一题哟～ 👂";
+            return;
+        }
+        
+        // 移到下一题
+        if (currentIndex + 1 <= questionsData.length) {
+            currentIndex++;
+            if (currentIndex < questionsData.length) {
+                answered = false;
+                renderCurrentQuestion();
+            } else {
+                // 已完成所有题目
+                renderCurrentQuestion();
+                feedbackMsg.innerHTML = `🎊 游戏通关！ 最终得分: ${playerScore}/${questionsData.length} 🎊`;
+                nextBtn.innerText = "🏁 已完成 🏁";
+            }
+        }
+    }
+    
+    function resetGame() {
+        playerScore = 0;
+        currentIndex = 0;
+        answered = false;
+        updateScoreUI();
+        renderCurrentQuestion();
+        nextBtn.innerText = "➡ 下一题";
+        feedbackMsg.innerHTML = "🔄 游戏已重置，重新开始挑战吧！ 🔄";
+    }
+    
+    // ---------- 事件绑定 ----------
+    musicToggleBtn.addEventListener('click', () => {
+        unlockAudio();      // 用户点击时解锁音频
+        toggleMusic();
+    });
+    
+    nextBtn.addEventListener('click', nextQuestion);
+    resetBtn.addEventListener('click', resetGame);
+    
+    // 页面任意点击解锁音频（处理浏览器自动播放策略）
+    function handleUserInteraction() {
+        unlockAudio();
+        document.removeEventListener('click', handleUserInteraction);
+        document.removeEventListener('touchstart', handleUserInteraction);
+    }
+    document.addEventListener('click', handleUserInteraction);
+    document.addEventListener('touchstart', handleUserInteraction);
+    
+    // 初始化音频和游戏
+    initAudio();
+    renderCurrentQuestion();
+    
+    // 添加一个友好的提示，如果音频文件不存在，控制台输出提示
+    window.addEventListener('load', () => {
+        // 检测音频文件是否能加载（可选，只是友好提示）
+        setTimeout(() => {
+            if (bgMusic && bgMusic.readyState === 0) {
+                console.log('提示: 请确保 bg_music.mp3, correct_sound.mp3, wrong_sound.mp3 文件存在于同一目录下');
+                feedbackMsg.innerHTML = "🎵 提示: 请将 bg_music.mp3、correct_sound.mp3、wrong_sound.mp3 放在游戏目录下 🎵";
+            }
+        }, 500);
+    });
+</script>
+</body>
+</html>
